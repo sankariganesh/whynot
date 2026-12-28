@@ -126,6 +126,12 @@ Others say when a program needs a screen, or
 .Ev TERM
 is not set.
 The GitHub Action uses this report.
+.Pp
+When a command is not found, the report suggests prefixing a local
+executable with
+.Ql ./ ,
+and explains that aliases and shell functions are only available in the
+interactive shell. (Contributed by @sankariganesh.)
 .It Cm list
 Show recordings, newest first.
 .It Cm clean

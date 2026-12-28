@@ -638,6 +638,43 @@ func TestGoodFailsCommandHints(t *testing.T) {
 			},
 			not: "only your own shell knows it",
 		},
+
+		{
+			name: "missing relative Unix path",
+			ctx: Context{
+				Argv: []string{"./missing.sh"},
+				Cwd:  dir,
+				Env:  map[string]string{"PATH": emptyPath},
+			},
+			not: "only your own shell knows it",
+		},
+		{
+			name: "missing relative Windows path",
+			ctx: Context{
+				Argv: []string{`.\missing.ps1`},
+				Cwd:  dir,
+				Env:  map[string]string{"PATH": emptyPath},
+			},
+			not: "only your own shell knows it",
+		},
+		{
+			name: "absolute Windows backslash path",
+			ctx: Context{
+				Argv: []string{`C:\scripts\missing.ps1`},
+				Cwd:  dir,
+				Env:  map[string]string{"PATH": emptyPath},
+			},
+			not: "only your own shell knows it",
+		},
+		{
+			name: "absolute Windows slash path",
+			ctx: Context{
+				Argv: []string{`C:/scripts/missing.ps1`},
+				Cwd:  dir,
+				Env:  map[string]string{"PATH": emptyPath},
+			},
+			not: "only your own shell knows it",
+		},
 		{
 			name: "shell command",
 			ctx: Context{

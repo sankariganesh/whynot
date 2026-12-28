@@ -665,7 +665,7 @@ func commandHint(c Context) string {
 	}
 
 	name := argv[0]
-	if name == "" || strings.Contains(name, "/") {
+	if name == "" || strings.ContainsAny(name, `/\\`) {
 		return ""
 	}
 

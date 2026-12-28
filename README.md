@@ -231,6 +231,11 @@ shell, the time zone, whether there is a terminal, umask, and the open-file limi
 
 ## What it cannot do
 
+When a command is not found, the report suggests `./` for an executable in
+the current directory. It also explains that aliases and shell functions are
+only available in the interactive shell. (Contributed by @sankariganesh.)
+
+
 - **Find causes outside that list,** such as a missing file, the network, or
   different program versions on two machines. It says "Not explained" instead
   of guessing. When the error itself says enough, it adds a clue, labeled as not

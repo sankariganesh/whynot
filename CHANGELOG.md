@@ -30,6 +30,9 @@ a minor version may change how commands behave.
   `setlocale` warnings, leading with `LC_ALL` updates or unsetting `LC_ALL`
   and keeping warnings from hiding more specific clues such as a missing
   program. Thanks to Rishi Yadav (@Rishi9105), in #142.
+- When a command is not found, the report suggests `./` for a local executable
+  and explains that aliases and shell functions are only available in the
+  interactive shell (contributed by @sankariganesh).
 
 ### Fixed
 - Shell values with octal escapes now round-trip when the escaped byte is
