@@ -571,6 +571,9 @@ func (p printer) report(r Report, recordedExit int, recordedErr string) {
 		} else {
 			p.f("The command fails here too, so there is nothing to compare against.\n")
 			p.f("Get it working here first.\n")
+			if hint := commandHint(r.Failed); hint != "" {
+				p.f("%s\n", hint)
+			}
 		}
 		if r.Detail != "" {
 			p.f("  %s\n", clean(r.Detail, 200))
@@ -652,4 +655,29 @@ func (p printer) about(notes []string) {
 	for _, n := range notes {
 		p.f("\nNote: %s\n", clean(n, 2000))
 	}
+}
+
+// commandHint explains why a bare command may not be found.
+func commandHint(c Context) string {
+	argv := c.argv()
+	if len(argv) == 0 {
+		return ""
+	}
+
+	name := argv[0]
+	if name == "" || strings.Contains(name, "/") {
+		return ""
+	}
+
+	_, _, err := findProgram(name, searchPath(c.Env), c.Cwd)
+	if err == nil || !strings.HasSuffix(err.Error(), ": command not found") {
+		return ""
+	}
+
+	displayName := clean(name, 100)
+	if executable(filepath.Join(c.Cwd, name)) {
+		return fmt.Sprintf("`%s` is in this folder. Run it as `./%s`.", displayName, displayName)
+	}
+
+	return fmt.Sprintf("If `%s` is an alias or a function, only your own shell knows it. Give whynot the command that it stands for.", displayName)
 }

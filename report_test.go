@@ -5,11 +5,10 @@ import (
 	"bytes"
 	"fmt"
 	"io"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
-	"sync"
-	"testing"
-	"time"
 )
 
 type shellFuzzProcess struct {
@@ -591,5 +590,82 @@ func TestLocaleWarningDoesNotHideRecordedClue(t *testing.T) {
 	out, code := b.whynot(side{}, "explain", "--yes")
 	if code != 3 || !strings.Contains(out, "A clue, not proven: `faketool`") {
 		t.Errorf("exit %d\n%s", code, out)
+	}
+}
+
+func TestGoodFailsCommandHints(t *testing.T) {
+	dir := t.TempDir()
+	emptyPath := filepath.Join(dir, "empty-path")
+	if err := os.Mkdir(emptyPath, 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	script := filepath.Join(dir, "backup.sh")
+	if err := os.WriteFile(script, []byte("#!/bin/sh\nexit 1\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	tests := []struct {
+		name string
+		ctx  Context
+		want string
+		not  string
+	}{
+		{
+			name: "local executable",
+			ctx: Context{
+				Argv: []string{"backup.sh"},
+				Cwd:  dir,
+				Env:  map[string]string{"PATH": emptyPath},
+			},
+			want: "`backup.sh` is in this folder. Run it as `./backup.sh`.",
+		},
+		{
+			name: "alias or function",
+			ctx: Context{
+				Argv: []string{"ll"},
+				Cwd:  dir,
+				Env:  map[string]string{"PATH": emptyPath},
+			},
+			want: "If `ll` is an alias or a function, only your own shell knows it.",
+		},
+		{
+			name: "explicit script path",
+			ctx: Context{
+				Argv: []string{"./backup.sh"},
+				Cwd:  dir,
+				Env:  map[string]string{"PATH": emptyPath},
+			},
+			not: "only your own shell knows it",
+		},
+		{
+			name: "shell command",
+			ctx: Context{
+				Script: "ll",
+				Cwd:    dir,
+				Env:    map[string]string{"PATH": emptyPath, "SHELL": "/bin/sh"},
+			},
+			not: "only your own shell knows it",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var out strings.Builder
+			p := printer{w: &out}
+			p.report(Report{
+				Status:  "good-fails",
+				Failed:  tt.ctx,
+				Failure: Result{Code: 127, Output: "ll: command not found"},
+			}, 127, "")
+
+			got := out.String()
+			if tt.want != "" && !strings.Contains(got, tt.want) {
+				t.Errorf("output does not contain %q:\n%s", tt.want, got)
+			}
+			if tt.not != "" && strings.Contains(got, tt.not) {
+				t.Errorf("output unexpectedly contains %q:\n%s", tt.not, got)
+			}
+		})
 	}
 }
