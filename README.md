@@ -136,6 +136,10 @@ For example, if `timeout` or `nohup` cannot find a program, the clue names it.
 It also recognizes missing Python and Node packages. For Python, check which
 interpreter ran the command. Node file paths such as `./config` are ignored.
 
+When a command is not found, the report suggests `./` for an
+executable in the current directory. It also explains that aliases and shell functions are
+only available in the interactive shell.
+
 **The command runs once.** The action never uses `explain` or `cron`, so it is
 safe for a deploy.
 
@@ -230,11 +234,6 @@ Environment variables, PATH folders and their order, the starting folder, the
 shell, the time zone, whether there is a terminal, umask, and the open-file limit.
 
 ## What it cannot do
-
-When a command is not found, the report suggests `./` for an executable in
-the current directory. It also explains that aliases and shell functions are
-only available in the interactive shell. (Contributed by @sankariganesh.)
-
 
 - **Find causes outside that list,** such as a missing file, the network, or
   different program versions on two machines. It says "Not explained" instead
