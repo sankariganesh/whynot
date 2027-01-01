@@ -166,6 +166,7 @@ func TestCompletionCommand(t *testing.T) {
 }
 
 func TestCompletionsParse(t *testing.T) {
+	needsUnix(t, "the shells these are for")
 	for _, sh := range []string{"bash", "zsh", "fish"} {
 		path, err := exec.LookPath(sh)
 		if err != nil {
@@ -204,6 +205,7 @@ func TestFishOffersEveryOption(t *testing.T) {
 
 // After -- comes the command, and its options are its own.
 func TestBashCompletionStopsAtTheCommand(t *testing.T) {
+	needsUnix(t, "bash")
 	bash, err := exec.LookPath("bash")
 	if err != nil {
 		t.Skip("bash is not installed")
